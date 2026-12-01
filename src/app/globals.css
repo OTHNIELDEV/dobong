@@ -1,0 +1,342 @@
+@import "tailwindcss";
+
+/* 다크 모드는 <html class="dark"> 로 전환한다 (ThemeProvider 참고). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------
+   디자인 토큰 — 색은 반드시 이 변수(또는 아래 @theme 유틸리티)로만 쓴다.
+   컴포넌트에 HEX 를 직접 쓰지 않는다. docs/DESIGN-SYSTEM.md 참고.
+   ------------------------------------------------------------------ */
+:root {
+  color-scheme: light;
+
+  --bg: #f5fbff;
+  --glow-1: rgba(56, 189, 248, 0.38);
+  --glow-2: rgba(45, 212, 191, 0.3);
+  --glow-3: rgba(167, 139, 250, 0.2);
+  --edge-1: rgba(56, 189, 248, 0.75);
+  --edge-2: rgba(45, 212, 191, 0.55);
+  --brand-a: #0369a1;
+  --brand-b: #0891b2;
+  --brand-c: #0d9488;
+  --surface: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.86);
+  --surface-2: #eef5fb;
+  --line: #d9e5f1;
+  --line-strong: #b9cbdd;
+
+  --fg: #0b2239;
+  --muted: #486079;
+
+  --primary: #0369a1;
+  --primary-soft: #e0f2fe;
+  --btn-from: #075985;
+  --btn-to: #0e7490;
+  --on-primary: #ffffff;
+  --ring: #0284c7;
+
+  --ok: #0f766e;
+  --ok-soft: #d5f7f0;
+  --warn: #a8500a;
+  --warn-soft: #fef0c7;
+  --danger: #be123c;
+  --danger-soft: #ffe1e6;
+
+  --traffic: #0369a1;
+  --traffic-soft: #e0f2fe;
+  --parking: #a8500a;
+  --parking-soft: #fef0c7;
+  --missing: #6d28d9;
+  --missing-soft: #ede9fe;
+
+  /* 그래픽(지도·차트) 전용 색: 글자에는 쓰지 않는다 */
+  --viz-ok: #14b8a6;
+  --viz-warn: #f59e0b;
+  --viz-danger: #f43f5e;
+  --viz-primary: #0ea5e9;
+  --viz-missing: #7c3aed;
+  --on-viz: #04121f;
+  --on-viz-missing: #ffffff;
+  --map-land: #e6f1fa;
+  --map-park: #d3f1e2;
+  --map-water: #b9e3fb;
+  --map-road: #ffffff;
+
+  --hero-from: #0a4d8c;
+  --hero-via: #0369a1;
+  --hero-to: #0891b2;
+  --hero-end: #22d3ee;
+
+  --shadow-card: 0 1px 2px rgba(11, 34, 57, 0.04), 0 18px 40px -18px rgba(2, 132, 199, 0.32);
+  --shadow-pop: 0 14px 38px -10px rgba(2, 132, 199, 0.55);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --bg: #06101d;
+  --glow-1: rgba(14, 165, 233, 0.26);
+  --glow-2: rgba(20, 184, 166, 0.18);
+  --glow-3: rgba(139, 92, 246, 0.16);
+  --edge-1: rgba(56, 189, 248, 0.55);
+  --edge-2: rgba(45, 212, 191, 0.35);
+  --brand-a: #7dd3fc;
+  --brand-b: #67e8f9;
+  --brand-c: #5eead4;
+  --surface: #0d1a2b;
+  --surface-glass: rgba(13, 26, 43, 0.78);
+  --surface-2: #12233a;
+  --line: #1e3350;
+  --line-strong: #2e4a6e;
+
+  --fg: #e8f1fa;
+  --muted: #a3b6ca;
+
+  --primary: #7dd3fc;
+  --primary-soft: rgba(56, 189, 248, 0.14);
+  --btn-from: #38bdf8;
+  --btn-to: #22d3ee;
+  --on-primary: #04121f;
+  --ring: #7dd3fc;
+
+  --ok: #5eead4;
+  --ok-soft: rgba(45, 212, 191, 0.14);
+  --warn: #fcd34d;
+  --warn-soft: rgba(251, 191, 36, 0.14);
+  --danger: #fda4af;
+  --danger-soft: rgba(244, 63, 94, 0.16);
+
+  --traffic: #7dd3fc;
+  --traffic-soft: rgba(56, 189, 248, 0.14);
+  --parking: #fcd34d;
+  --parking-soft: rgba(251, 191, 36, 0.14);
+  --missing: #c4b5fd;
+  --missing-soft: rgba(139, 92, 246, 0.18);
+
+  --viz-ok: #2dd4bf;
+  --viz-warn: #fbbf24;
+  --viz-danger: #fb7185;
+  --viz-primary: #38bdf8;
+  --viz-missing: #a78bfa;
+  --on-viz: #04121f;
+  --on-viz-missing: #04121f;
+  --map-land: #0b1a2c;
+  --map-park: #0e2a2a;
+  --map-water: #0c2f4d;
+  --map-road: #223750;
+
+  --hero-from: #0a2a4f;
+  --hero-via: #0b3b66;
+  --hero-to: #0b4a5e;
+  --hero-end: #0e7490;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 40px -16px rgba(0, 0, 0, 0.6);
+  --shadow-pop: 0 8px 30px -8px rgba(56, 189, 248, 0.4);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-on-primary: var(--on-primary);
+  --color-ring: var(--ring);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-traffic: var(--traffic);
+  --color-traffic-soft: var(--traffic-soft);
+  --color-parking: var(--parking);
+  --color-parking-soft: var(--parking-soft);
+  --color-missing: var(--missing);
+  --color-missing-soft: var(--missing-soft);
+  --color-viz-ok: var(--viz-ok);
+  --color-viz-warn: var(--viz-warn);
+  --color-viz-danger: var(--viz-danger);
+  --color-viz-primary: var(--viz-primary);
+  --color-viz-missing: var(--viz-missing);
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+    "Malgun Gothic", system-ui, sans-serif;
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+  --radius-card: 1.25rem;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  color: var(--fg);
+  background:
+    radial-gradient(1100px 560px at 90% -14%, var(--glow-1), transparent 62%),
+    radial-gradient(900px 500px at -8% -8%, var(--glow-2), transparent 58%),
+    radial-gradient(800px 520px at 55% 112%, var(--glow-3), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 0;
+  word-break: keep-all;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  button:not(:disabled),
+  [role="button"],
+  summary {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .card {
+    position: relative;
+    background-color: var(--surface-glass);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(16px) saturate(150%);
+  }
+  /* 유리 카드의 빛나는 테두리: 좌상단과 우하단에서만 은은하게 보인다 */
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, var(--edge-1), transparent 38%, transparent 62%, var(--edge-2));
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .text-brand {
+    background: linear-gradient(100deg, var(--brand-a), var(--brand-b) 55%, var(--brand-c));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .nav-active {
+    color: var(--fg);
+    background: linear-gradient(100deg, var(--primary-soft), transparent 130%);
+    box-shadow: inset 0 0 0 1px var(--edge-1), var(--shadow-card);
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1.1rem;
+    border-radius: 0.8rem;
+    font-weight: 700;
+    color: var(--on-primary);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 55%),
+      linear-gradient(135deg, var(--btn-from), var(--btn-to));
+    box-shadow: var(--shadow-pop);
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+  .btn-primary:disabled {
+    opacity: 0.5;
+    box-shadow: none;
+  }
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1rem;
+    border-radius: 0.8rem;
+    font-weight: 600;
+    color: var(--fg);
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--surface-2);
+  }
+  .btn-ghost:disabled {
+    opacity: 0.5;
+  }
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: #ffffff;
+    background:
+      radial-gradient(520px 260px at 96% -10%, rgba(255, 255, 255, 0.42), transparent 70%),
+      radial-gradient(420px 260px at 78% 125%, rgba(94, 234, 212, 0.6), transparent 70%),
+      linear-gradient(115deg, var(--hero-from) 0%, var(--hero-via) 42%, var(--hero-to) 78%, var(--hero-end) 100%);
+  }
+  /* 배너 오른쪽의 동심원 장식 (글자가 놓이지 않는 영역) */
+  .hero::after {
+    content: "";
+    position: absolute;
+    right: -90px;
+    top: 50%;
+    width: 420px;
+    height: 420px;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, rgba(255, 255, 255, 0.2) 0 1.5px, transparent 1.5px 30px);
+    -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 70%);
+    mask-image: radial-gradient(circle, #000 20%, transparent 70%);
+    z-index: -1;
+    animation: hero-spin 80s linear infinite;
+  }
+}
+
+@keyframes hero-spin {
+  to {
+    transform: translateY(-50%) rotate(360deg);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+.pulse-ring {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: pulse-ring 1.8s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
