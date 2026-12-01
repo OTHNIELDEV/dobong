@@ -5,7 +5,7 @@ import { SIGHTINGS } from "@/data/mock/missing";
 import { ROAD_SEGMENTS } from "@/data/mock/traffic";
 
 import { appendEntry, verifyChain } from "./audit/chain";
-import { bestDeparture, dayTypeOf, departureOutlook, lotOutlook, roadOutlook } from "./citizen/brief";
+import { bestDeparture, buildCitizenBrief, departureOutlook, lotOutlook, roadOutlook, seoulClock } from "./citizen/brief";
 import type { AuditEntry, AuditInput } from "./audit/types";
 import { buildRoute, rankCandidates, scoreSighting } from "./missing/matching";
 import type { SearchAttributes } from "./missing/types";
@@ -237,9 +237,21 @@ describe("구민 공개 요약", () => {
     }
   });
 
-  it("요일 유형", () => {
-    expect(dayTypeOf(new Date(2026, 11, 1))).toBe("weekday"); // 화요일
-    expect(dayTypeOf(new Date(2026, 11, 5))).toBe("sat");
-    expect(dayTypeOf(new Date(2026, 11, 6))).toBe("sun");
+  it("서울 시각: 서버 시간대와 무관하게 한국 시각·요일", () => {
+    // 2026-12-01(화) 15:30 UTC = 12-02(수) 00:30 KST
+    expect(seoulClock(new Date("2026-12-01T15:30:00Z"))).toEqual({ hour: 0, day: "weekday" });
+    // 2026-12-04(금) 16:00 UTC = 12-05(토) 01:00 KST
+    expect(seoulClock(new Date("2026-12-04T16:00:00Z"))).toEqual({ hour: 1, day: "sat" });
+    // 2026-12-06(일) 05:00 UTC = 14:00 KST
+    expect(seoulClock(new Date("2026-12-06T05:00:00Z"))).toEqual({ hour: 14, day: "sun" });
+  });
+
+  it("공개 요약에는 원본 모델 값·관제 정보가 들어가지 않는다", () => {
+    const brief = buildCitizenBrief(ROAD_SEGMENTS, PARKING_LOTS, 18, "weekday");
+    expect(brief.departures.map((d) => d.hour)).toContain(brief.bestHour);
+    const json = JSON.stringify(brief);
+    for (const forbidden of ["freeFlowKph", "amDrop", "pmDrop", "peakVolume", "volume", "detour", "\"type\"", "cctv", "sighting", "case"]) {
+      expect(json).not.toContain(forbidden);
+    }
   });
 });

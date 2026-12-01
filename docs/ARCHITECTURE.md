@@ -48,12 +48,20 @@ server/datasources.ts (포트)   server/auth.ts (인증·권한)   server/audit-
 | `(console)` | `/`, `/traffic`, `/parking`, `/missing`, `/public-value`, `/audit` | `AppShell` (사이드바·하단 탭·관제요원 표시) | 관제요원 |
 | `(citizen)` | `/citizen` | `CitizenShell` (관제 메뉴 없음) | 구민 |
 
-구민 화면은 `domain/citizen/brief.ts` 의 공개용 요약 타입(`RoadOutlook`·`DepartureSlot`·`LotOutlook`)만 화면에 쓴다.
-이 타입에는 CCTV·교통량·실종자·관제 이벤트가 들어갈 자리가 없으므로, 공개 범위를 넓히려면 타입부터 바꿔야 한다.
+구민 화면은 `domain/citizen/brief.ts` 의 공개용 요약 `CitizenBrief` 만 받는다. 이 타입에는 CCTV·교통량·
+속도 모델 파라미터·실종자·관제 이벤트가 들어갈 자리가 없으므로, 공개 범위를 넓히려면 타입부터 바꿔야 한다.
 구민 화면은 항상 평시 예측만 보여 준다 (돌발 상황 공개는 관제요원 확인 후 — 로드맵 2단계).
 
-한계: 지금은 기준 데이터(구간 파라미터·주차장 정보)를 브라우저로 넘겨 브라우저에서 요약을 계산한다. 실제 공개 전에는
-요약만 돌려주는 공개 API 로 바꾸고, 구민 화면을 관제 화면과 분리 배포한다.
+```
+/citizen (서버)  ── connection() 후 server/citizen.ts 의 getCitizenBrief() → CitizenView 에 initial 로 전달
+CitizenView     ── 시연용 시각 변경·5분 주기 갱신 때 GET /api/public/citizen 호출
+/api/public/citizen ── 같은 getCitizenBrief(). 인증 없음, 응답은 CitizenBrief 만
+```
+
+- 시각은 서버가 정한다: `seoulClock()` 으로 서버 시간대와 무관하게 서울 시각을 쓴다.
+- 관제 화면과 달리 원본 기준 데이터(구간 파라미터 등)는 브라우저로 넘어가지 않는다.
+- `/api/public/*` 는 인증 없이 부를 수 있는 유일한 경로다. 여기에는 공개용 타입만 돌려주는 API 만 둔다.
+- 남은 일: 구민 화면을 관제 화면과 분리 배포 (로드맵 2단계).
 
 ## 왜 계산을 브라우저에서도 하는가
 

@@ -123,8 +123,36 @@ export function lotOutlook(lots: ParkingLot[], hour: number, day: DayType): LotO
   });
 }
 
-/** 날짜의 요일 유형 (공휴일은 아직 반영하지 않는다) */
-export function dayTypeOf(date: Date): DayType {
-  const d = date.getDay();
-  return d === 0 ? "sun" : d === 6 ? "sat" : "weekday";
+/** 구민 화면 한 장에 필요한 공개 정보 전체. 공개 API 의 응답 형식이기도 하다. */
+export interface CitizenBrief {
+  hour: number;
+  day: DayType;
+  roads: RoadOutlook[];
+  departures: DepartureSlot[];
+  /** 앞으로 4시간 중 평균 속도가 가장 빠른 시각 */
+  bestHour: number;
+  lots: LotOutlook[];
+}
+
+export function buildCitizenBrief(segments: RoadSegment[], lots: ParkingLot[], hour: number, day: DayType): CitizenBrief {
+  const departures = departureOutlook(segments, hour, 4);
+  return {
+    hour,
+    day,
+    roads: roadOutlook(segments, hour, 3),
+    departures,
+    bestHour: bestDeparture(departures).hour,
+    lots: lotOutlook(lots, hour, day),
+  };
+}
+
+/**
+ * 서울 시각 기준의 시(0~23)와 요일 유형 (공휴일은 아직 반영하지 않는다). 서버의 시간대 설정과 무관하게 같은 값을 낸다.
+ * (구민 화면은 서버에서 시각을 정하므로, 서버가 UTC 로 설정돼 있어도 한국 시각으로 안내해야 한다)
+ */
+export function seoulClock(date: Date): { hour: number; day: DayType } {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", hour: "numeric", hourCycle: "h23", weekday: "short" }).formatToParts(date);
+  const hour = Number(parts.find((p) => p.type === "hour")?.value ?? 0) % 24;
+  const weekday = parts.find((p) => p.type === "weekday")?.value;
+  return { hour, day: weekday === "Sun" ? "sun" : weekday === "Sat" ? "sat" : "weekday" };
 }

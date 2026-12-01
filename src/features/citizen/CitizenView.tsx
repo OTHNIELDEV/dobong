@@ -1,18 +1,18 @@
 "use client";
 
 import { ArrowRight, Ban, Clock3, Eye, Info, Route, ShieldCheck, SquareParking } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { HourSlider, Meter, Segmented } from "@/components/ui/controls";
 import { PublicValueBand } from "@/components/ui/PublicContext";
 import { Badge, Card, toneText, type Tone } from "@/components/ui/primitives";
-import { bestDeparture, dayTypeOf, departureOutlook, lotOutlook, roadOutlook } from "@/domain/citizen/brief";
-import { DAY_LABEL, type DayType, type LotStatus, type ParkingLot } from "@/domain/parking/types";
-import { CONGESTION_LABEL, type CongestionLevel, type RoadSegment } from "@/domain/traffic/types";
+import type { CitizenBrief } from "@/domain/citizen/brief";
+import { DAY_LABEL, type DayType, type LotStatus } from "@/domain/parking/types";
+import { CONGESTION_LABEL, type CongestionLevel } from "@/domain/traffic/types";
+import { errorMessage, getJson } from "@/lib/api-client";
 import { cn } from "@/lib/cn";
 import { isMockData } from "@/lib/config";
 import { formatHour, formatNumber } from "@/lib/format";
-import { DEMO_HOUR, useNow } from "@/lib/use-now";
 
 const LEVEL_TONE: Record<CongestionLevel, Tone> = { 0: "ok", 1: "warn", 2: "danger" };
 const LOT_TONE: Record<LotStatus, Tone> = { 여유: "ok", 혼잡: "warn", "만차 임박": "danger" };
@@ -23,26 +23,62 @@ const ROAD_FILTERS = [
   { value: "busy", label: "막히는 구간만" },
 ] as const;
 type RoadFilter = (typeof ROAD_FILTERS)[number]["value"];
+type Override = { hour: number; day: DayType } | null;
+
+/** 지정 시각이 없을 때 서버 현재 시각 기준으로 다시 받아 오는 주기 */
+const REFRESH_MS = 5 * 60 * 1000;
+
+const briefUrl = (o: Override) => (o ? `/api/public/citizen?hour=${o.hour}&day=${o.day}` : "/api/public/citizen");
 
 /** 혼잡도 표시: 색과 글자를 함께 쓴다 */
 function LevelBadge({ level }: { level: CongestionLevel }) {
   return <Badge tone={LEVEL_TONE[level]}>{CONGESTION_LABEL[level]}</Badge>;
 }
 
-export function CitizenView({ segments, lots }: { segments: RoadSegment[]; lots: ParkingLot[] }) {
-  const now = useNow();
-  // 시연용 시각 지정. null 이면 현재 시각을 따른다.
-  const [override, setOverride] = useState<{ hour: number; day: DayType } | null>(null);
+/**
+ * 구민 공개 화면. 서버가 만든 공개용 요약(`CitizenBrief`)만 받는다 — 원본 모델 값은 브라우저로 오지 않는다.
+ * 시각을 바꾸거나 주기적으로 갱신할 때는 공개 API(/api/public/citizen)를 다시 부른다.
+ */
+export function CitizenView({ initial }: { initial: CitizenBrief }) {
+  const [brief, setBrief] = useState(initial);
+  // 시연용 시각 지정. null 이면 서버의 서울 현재 시각을 따른다.
+  const [override, setOverride] = useState<Override>(null);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<RoadFilter>("all");
+  const requestSeq = useRef(0);
 
-  const hour = override?.hour ?? now?.getHours() ?? DEMO_HOUR;
-  const day = override?.day ?? (now ? dayTypeOf(now) : "weekday");
+  // 늦게 도착한 이전 응답이 최신 응답을 덮지 않도록 요청 번호를 비교한다
+  const load = useCallback(async (next: Override) => {
+    const seq = ++requestSeq.current;
+    setPending(true);
+    try {
+      const data = await getJson<CitizenBrief>(briefUrl(next));
+      if (seq === requestSeq.current) {
+        setBrief(data);
+        setError(null);
+      }
+    } catch (err) {
+      if (seq === requestSeq.current) setError(errorMessage(err));
+    } finally {
+      if (seq === requestSeq.current) setPending(false);
+    }
+  }, []);
 
-  const roads = useMemo(() => roadOutlook(segments, hour, 3), [segments, hour]);
-  const slots = useMemo(() => departureOutlook(segments, hour, 4), [segments, hour]);
-  const parking = useMemo(() => lotOutlook(lots, hour, day), [lots, hour, day]);
+  const choose = (next: Override) => {
+    setOverride(next);
+    void load(next);
+  };
 
-  const best = bestDeparture(slots);
+  // 지정 시각이 없을 때만 주기적으로 최신 예보를 받는다
+  useEffect(() => {
+    if (override) return;
+    const id = setInterval(() => void load(null), REFRESH_MS);
+    return () => clearInterval(id);
+  }, [override, load]);
+
+  const { hour, day, roads, departures: slots, lots: parking } = brief;
+  const best = slots.find((s) => s.hour === brief.bestHour) ?? slots[0];
   const current = slots[0];
   const busyRoads = roads.filter((r) => r.level > 0);
   const shownRoads = filter === "busy" ? busyRoads : roads;
@@ -55,10 +91,10 @@ export function CitizenView({ segments, lots }: { segments: RoadSegment[]; lots:
       : current.slowCount > 0
         ? `대체로 원활하고, 서행 ${current.slowCount}곳이 예상됩니다`
         : "모두 원활할 것으로 예상됩니다";
-  const timeLabel = override ? `${DAY_LABEL[day]} ${formatHour(hour)} (시연용 지정 시각)` : now ? `오늘 ${formatHour(hour)} 기준` : "현재 시각 확인 중";
+  const timeLabel = `${DAY_LABEL[day]} ${formatHour(hour)} 기준${override ? " (시연용 지정 시각)" : ""}`;
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div className="flex flex-col gap-4 sm:gap-5" aria-busy={pending}>
       <section className="hero relative overflow-hidden rounded-[1.6rem] p-5 shadow-pop sm:p-7" aria-label="지금 도봉구 교통 요약">
         <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
           <Clock3 size={14} aria-hidden="true" />
@@ -77,17 +113,23 @@ export function CitizenView({ segments, lots }: { segments: RoadSegment[]; lots:
         </p>
       </section>
 
+      {error && (
+        <p role="alert" className="rounded-xl border border-danger/40 bg-danger-soft px-4 py-3 text-sm font-semibold text-danger">
+          최신 정보를 받지 못했습니다. 아래는 마지막으로 받은 정보입니다. ({error})
+        </p>
+      )}
+
       {isMockData && (
         <Card title="시연용: 시각 바꿔 보기" hint="실제 서비스에는 없는 조작입니다. 현재 시각 대신 다른 시각의 예보를 확인합니다.">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:gap-8">
             <div className="lg:flex-[2]">
-              <HourSlider label="안내 시각" hour={hour} onChange={(h) => setOverride({ hour: h, day })} />
+              <HourSlider label="안내 시각" hour={override?.hour ?? hour} onChange={(h) => choose({ hour: h, day })} />
             </div>
             <div className="flex flex-col gap-2 lg:flex-1">
               <span className="text-sm font-medium text-muted">요일</span>
-              <Segmented label="요일" options={DAY_OPTIONS} value={day} onChange={(d) => setOverride({ hour, day: d })} />
+              <Segmented label="요일" options={DAY_OPTIONS} value={override?.day ?? day} onChange={(d) => choose({ hour, day: d })} />
             </div>
-            <button type="button" className="btn-ghost min-h-11 text-sm" onClick={() => setOverride(null)} disabled={!override}>
+            <button type="button" className="btn-ghost min-h-11 text-sm" onClick={() => choose(null)} disabled={!override}>
               현재 시각으로
             </button>
           </div>
