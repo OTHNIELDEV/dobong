@@ -7,12 +7,15 @@ import { Badge, type Tone } from "./primitives";
 
 export const NEED_TONE: Record<DeviceNeed, Tone> = { none: "ok", partial: "warn", required: "danger" };
 
-/** 각 시스템 화면 하단에 두는 공공성 띠 */
-export function PublicValueBand({ system }: { system: SystemKey }) {
+/**
+ * 각 시스템 화면 하단에 두는 공공성 띠.
+ * `href` 는 "공공성" 단추가 가는 곳. 구민 화면처럼 관제 화면으로 보내면 안 되는 곳에서는 바꿔 준다.
+ */
+export function PublicValueBand({ system, href = "/public-value" }: { system: SystemKey; href?: string }) {
   const info = SYSTEM_PUBLIC_VALUES[system];
   return (
     <section aria-label={`${info.name}의 공공성`} className="card flex flex-col gap-3 border-ok/30 bg-ok-soft p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5">
-      <Link href="/public-value" className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-surface px-3.5 py-2 text-sm font-extrabold text-ok shadow-card hover:underline sm:self-center">
+      <Link href={href} className="inline-flex min-h-10 shrink-0 items-center gap-2 self-start rounded-full bg-surface px-3.5 py-2 text-sm font-extrabold text-ok shadow-card hover:underline sm:self-center">
         <HeartHandshake size={17} aria-hidden="true" />
         공공성
       </Link>

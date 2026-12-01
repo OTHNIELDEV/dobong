@@ -1,6 +1,6 @@
 "use client";
 
-import { ShieldCheck, UserRound } from "lucide-react";
+import { MapPinned, ShieldCheck, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -80,6 +80,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           })}
         </nav>
         <div className="mt-auto space-y-3">
+          <Link
+            href="/citizen"
+            className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-sm font-semibold text-muted transition hover:bg-surface-2 hover:text-fg"
+          >
+            <MapPinned size={16} aria-hidden="true" />
+            구민 공개 화면 보기
+          </Link>
           <div className="rounded-xl border border-line bg-surface p-3 text-xs text-muted">
             <div className="flex items-center gap-2 text-sm font-semibold text-fg">
               <UserRound size={15} aria-hidden="true" />

@@ -5,6 +5,7 @@ import { SIGHTINGS } from "@/data/mock/missing";
 import { ROAD_SEGMENTS } from "@/data/mock/traffic";
 
 import { appendEntry, verifyChain } from "./audit/chain";
+import { bestDeparture, dayTypeOf, departureOutlook, lotOutlook, roadOutlook } from "./citizen/brief";
 import type { AuditEntry, AuditInput } from "./audit/types";
 import { buildRoute, rankCandidates, scoreSighting } from "./missing/matching";
 import type { SearchAttributes } from "./missing/types";
@@ -179,5 +180,66 @@ describe("접근 기록 해시 체인", () => {
     const removed = build();
     removed.splice(1, 1);
     expect(verifyChain(removed)).toEqual({ valid: false, brokenAtSeq: 3 });
+  });
+});
+
+describe("구민 공개 요약", () => {
+  it("도로 요약은 공개 항목만 담고 혼잡한 구간이 먼저 온다", () => {
+    const list = roadOutlook(ROAD_SEGMENTS, 18, 3);
+    expect(list).toHaveLength(ROAD_SEGMENTS.length);
+    for (const r of list) {
+      expect(Object.keys(r).sort()).toEqual(["forecast", "level", "road", "section", "segmentId", "speedKph"]);
+      expect(Number.isInteger(r.speedKph)).toBe(true);
+      expect(r.forecast.map((f) => f.hour)).toEqual([19, 20, 21]);
+    }
+    for (let i = 1; i < list.length; i++) expect(list[i - 1].level).toBeGreaterThanOrEqual(list[i].level);
+  });
+
+  it("평시 기준이라 사고 시나리오의 영향이 들어가지 않는다", () => {
+    const d2 = roadOutlook(ROAD_SEGMENTS, 15).find((r) => r.segmentId === "d2")!;
+    expect(d2.speedKph).toBe(Math.round(computeSegmentState(seg("d2"), 15, "normal").speedKph));
+  });
+
+  it("예보 시각은 자정을 넘기면 0시부터 다시 센다", () => {
+    expect(roadOutlook(ROAD_SEGMENTS, 22, 3)[0].forecast.map((f) => f.hour)).toEqual([23, 0, 1]);
+    expect(departureOutlook(ROAD_SEGMENTS, 23, 3).map((s) => s.hour)).toEqual([23, 0, 1]);
+  });
+
+  it("출발 시각 추천은 평균 속도가 가장 빠른 시각, 같으면 이른 시각", () => {
+    const slots = departureOutlook(ROAD_SEGMENTS, 17, 4);
+    const best = bestDeparture(slots);
+    expect(Math.max(...slots.map((s) => s.avgSpeedKph))).toBe(best.avgSpeedKph);
+    // 퇴근 첨두(18~19시)보다 그 뒤가 빠르다
+    expect(best.hour).not.toBe(18);
+    const tie = [
+      { hour: 9, avgSpeedKph: 30, jamCount: 0, slowCount: 0 },
+      { hour: 10, avgSpeedKph: 30, jamCount: 0, slowCount: 0 },
+    ];
+    expect(bestDeparture(tie).hour).toBe(9);
+    expect(() => bestDeparture([])).toThrow();
+  });
+
+  it("주차장 요약: 잔여 면수 범위와 혼잡할 때만 여유 있는 대체 주차장 안내", () => {
+    for (const h of [3, 9, 14, 20]) {
+      const list = lotOutlook(PARKING_LOTS, h, "weekday");
+      expect(list.map((l) => l.lotId)).toEqual(PARKING_LOTS.map((l) => l.id));
+      for (const l of list) {
+        expect(l.free).toBeGreaterThanOrEqual(0);
+        expect(l.free).toBeLessThanOrEqual(l.capacity);
+        expect(l.nextFree).toBeGreaterThanOrEqual(0);
+        if (l.status === "여유") expect(l.alternative).toBeNull();
+        if (l.alternative) {
+          const alt = list.find((o) => o.name === l.alternative!.name)!;
+          expect(alt.status).toBe("여유");
+          expect(alt.lotId).not.toBe(l.lotId);
+        }
+      }
+    }
+  });
+
+  it("요일 유형", () => {
+    expect(dayTypeOf(new Date(2026, 11, 1))).toBe("weekday"); // 화요일
+    expect(dayTypeOf(new Date(2026, 11, 5))).toBe("sat");
+    expect(dayTypeOf(new Date(2026, 11, 6))).toBe("sun");
   });
 });

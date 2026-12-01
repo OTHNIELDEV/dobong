@@ -1,4 +1,5 @@
-import { ClipboardCheck, HeartPulse, PiggyBank, Share2, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, ClipboardCheck, HeartPulse, PiggyBank, Share2, Users, type LucideIcon } from "lucide-react";
+import Link from "next/link";
 
 import { NEED_TONE } from "@/components/ui/PublicContext";
 import { Badge, Card, type Tone } from "@/components/ui/primitives";
@@ -12,8 +13,8 @@ const VALUE_STYLE: Record<string, { icon: LucideIcon; tone: Tone }> = {
   openness: { icon: Share2, tone: "ok" },
 };
 
-const SYSTEM_TONE: Record<SystemKey, Tone> = { traffic: "traffic", parking: "parking", missing: "missing", platform: "primary" };
-const SYSTEM_ORDER: SystemKey[] = ["traffic", "parking", "missing", "platform"];
+const SYSTEM_TONE: Record<SystemKey, Tone> = { traffic: "traffic", parking: "parking", missing: "missing", citizen: "ok", platform: "primary" };
+const SYSTEM_ORDER: SystemKey[] = ["traffic", "parking", "missing", "citizen", "platform"];
 
 export function PublicValueView() {
   return (
@@ -23,6 +24,13 @@ export function PublicValueView() {
         <p className="mt-2 max-w-2xl text-sm text-white/90">
           이 플랫폼의 성과는 기술 성능이 아니라 구민의 안전과 생활이 나아졌는지로 판단합니다. 모든 시스템은 아래 다섯 가지 공공 가치를 기준으로 설계합니다.
         </p>
+        <Link
+          href="/citizen"
+          className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-[var(--hero-from)] shadow-card transition hover:bg-white/90"
+        >
+          구민 공개 화면 보기
+          <ArrowRight size={16} aria-hidden="true" />
+        </Link>
       </section>
 
       <section aria-label="다섯 가지 공공 가치" className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-5">

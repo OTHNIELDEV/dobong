@@ -36,6 +36,7 @@ src/domain/     순수 계산 로직 (프레임워크·React 의존 없음, 단�
 src/data/mock/  시연용 가상 데이터
 src/server/     서버 전용: 데이터 소스 포트, 인증·권한, 접근 기록 저장소, API 공통 처리
 src/app/        라우트. page.tsx 는 서버에서 데이터를 받아 features 의 화면 컴포넌트에 넘긴다
+                (console)/ = 관제 화면(AppShell), (citizen)/ = 구민 공개 화면(CitizenShell)
 src/app/api/    REST API (모두 server/http.ts 의 handle 로 감싼다)
 src/features/   화면별 클라이언트 컴포넌트
 src/components/ 공용 UI (shell, ui, map)
@@ -65,3 +66,4 @@ src/lib/        공용 유틸
 - 접근 기록은 서버 메모리에만 저장된다 (재시작 시 소실).
 - 통보 발송, 전광판·앱 송출, 협의 자료 내보내기는 "표시만" 되고 실제 연동은 없다.
 - 지도는 노선 관계만 그린 개략도(SVG)이며 GIS 좌표가 아니다.
+- 구민 공개 화면(`/citizen`)은 관제 화면과 같은 앱이다. 외부 공개 전 분리 배포가 필요하다.

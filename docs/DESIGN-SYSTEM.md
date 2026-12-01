@@ -54,3 +54,4 @@
 - `components/ui/controls.tsx` — `Segmented` `HourSlider` `HourBars` `Meter`
 - `components/map/DistrictMap.tsx` — 개략도 (구간 선택, 주차 핀, CCTV, 목격 지점, 예상 구역)
 - `components/shell/` — `AppShell`, 메뉴 정의(`nav.ts`), 테마
+- `components/shell/CitizenShell.tsx` — 구민 공개 화면 틀. 사이드바·하단 탭 없이 머리글·본문·바닥글만 (본문 최대 폭 `max-w-5xl`)

@@ -4,7 +4,7 @@
  * 공개·귀속·공유 범위는 제안 사항이며 계약과 도봉구 정책으로 확정된다.
  */
 
-export type SystemKey = "traffic" | "parking" | "missing" | "platform";
+export type SystemKey = "traffic" | "parking" | "missing" | "citizen" | "platform";
 
 export interface PublicValue {
   id: string;
@@ -55,6 +55,14 @@ export const SYSTEM_PUBLIC_VALUES: Record<SystemKey, SystemPublicValue> = {
     safeguards: "생체정보 미사용, 사람이 확정, 기록과 파기",
     highlights: ["치매노인·아동 등 사회적 약자의 생명 보호", "가족의 고통과 수색 인력 부담 경감", "얼굴인식 없이 인권을 지키는 설계"],
   },
+  citizen: {
+    key: "citizen",
+    name: "구민 생활 안내",
+    beneficiaries: "구민 전체, 운전자, 공영주차장 이용자",
+    value: "출발 시각과 주차장을 스스로 고르는 정보, 주차장을 찾아 헤매는 운행 감소",
+    safeguards: "구간·주차장 단위 집계만 공개, 영상·개인 위치 미공개, 예측은 참고용으로 표기",
+    highlights: ["관제센터가 가진 정보를 구민에게 개방", "영상·개인 위치 없이 집계 정보만 공개", "새 장비 없이 기존 분석 결과를 재사용"],
+  },
   platform: {
     key: "platform",
     name: "통합 플랫폼",
@@ -92,5 +100,6 @@ export const DATA_SOURCING: DataSourcing[] = [
   { system: "parking", feature: "공영주차장 점유", source: "차단기 입출차 기록", need: "none", note: "카메라가 필요 없음" },
   { system: "parking", feature: "동별 수급·입지 분석", source: "배정 현황, 단속·민원 통계", need: "none", note: "실시간일 필요가 없어 통계로 추정" },
   { system: "parking", feature: "노상·거주자우선 실시간 점유", source: "주차면 감지 센서", need: "required", note: "차단기가 없어 기록이 남지 않음. 주차난이 심한 동부터 시범 설치" },
+  { system: "citizen", feature: "도로 혼잡·공영주차장 잔여 공개", source: "교통·주차 시스템의 분석 결과 재사용", need: "none", note: "새로 수집하는 데이터 없음. 영상·개인 위치는 공개하지 않음" },
   { system: "missing", feature: "유사 인물 후보 탐색", source: "기존 통합관제센터 연계 CCTV", need: "none", note: "기존 영상을 그대로 활용. 분석 취약 지점만 보강 검토" },
 ];

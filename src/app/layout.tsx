@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 
-import { AppShell } from "@/components/shell/AppShell";
 import { themeInitScript } from "@/components/shell/theme";
 import { appConfig } from "@/lib/config";
 
@@ -24,15 +23,18 @@ export const viewport: Viewport = {
   ],
 };
 
+/**
+ * 최상위 레이아웃: html·body·글꼴·테마만 둔다. 화면 틀은 라우트 그룹마다 다르다.
+ * - (console): 관제요원용 AppShell (사이드바·하단 탭)
+ * - (citizen): 구민 공개 화면용 CitizenShell (관제 메뉴 없음)
+ */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ko" className="h-full antialiased" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-full">
-        <AppShell>{children}</AppShell>
-      </body>
+      <body className="min-h-full">{children}</body>
     </html>
   );
 }

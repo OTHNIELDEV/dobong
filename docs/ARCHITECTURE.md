@@ -39,6 +39,22 @@ server/datasources.ts (포트)   server/auth.ts (인증·권한)   server/audit-
 
 `getDataSources()` 는 `NEXT_PUBLIC_DATA_MODE` 가 `live` 이면 아직 오류를 던진다. 구현체를 추가한 뒤 그 분기에서 반환하면 된다.
 
+## 화면 틀: 관제용과 구민용
+
+`src/app` 은 라우트 그룹으로 나뉜다. 최상위 `layout.tsx` 는 html·body·글꼴·테마만 둔다.
+
+| 그룹 | 주소 | 화면 틀 | 대상 |
+| --- | --- | --- | --- |
+| `(console)` | `/`, `/traffic`, `/parking`, `/missing`, `/public-value`, `/audit` | `AppShell` (사이드바·하단 탭·관제요원 표시) | 관제요원 |
+| `(citizen)` | `/citizen` | `CitizenShell` (관제 메뉴 없음) | 구민 |
+
+구민 화면은 `domain/citizen/brief.ts` 의 공개용 요약 타입(`RoadOutlook`·`DepartureSlot`·`LotOutlook`)만 화면에 쓴다.
+이 타입에는 CCTV·교통량·실종자·관제 이벤트가 들어갈 자리가 없으므로, 공개 범위를 넓히려면 타입부터 바꿔야 한다.
+구민 화면은 항상 평시 예측만 보여 준다 (돌발 상황 공개는 관제요원 확인 후 — 로드맵 2단계).
+
+한계: 지금은 기준 데이터(구간 파라미터·주차장 정보)를 브라우저로 넘겨 브라우저에서 요약을 계산한다. 실제 공개 전에는
+요약만 돌려주는 공개 API 로 바꾸고, 구민 화면을 관제 화면과 분리 배포한다.
+
 ## 왜 계산을 브라우저에서도 하는가
 
 시각 슬라이더·시나리오 전환은 즉시 반응해야 하므로, 기준 데이터를 한 번 받아 브라우저에서 `domain` 함수를 실행한다.
